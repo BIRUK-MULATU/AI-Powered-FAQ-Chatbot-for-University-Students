@@ -17,11 +17,11 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: {
-    default: "UniAssist AI — University FAQ & Student Support",
+    default: "UniAssist AI — Addis Ababa University FAQ & Student Support",
     template: "%s | UniAssist AI",
   },
   description:
-    "UniAssist AI answers student questions instantly using your university's own policies, FAQs, and documents.",
+    "UniAssist AI answers Addis Ababa University student questions instantly using the university's own policies, FAQs, and documents.",
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {

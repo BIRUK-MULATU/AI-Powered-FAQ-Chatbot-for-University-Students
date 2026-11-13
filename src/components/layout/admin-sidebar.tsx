@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 
 import { adminNav } from "@/config/site";
 import { cn } from "@/lib/utils";
+import { Logo } from "@/components/shared/logo";
 
 export function AdminSidebar() {
   const pathname = usePathname();
@@ -13,9 +13,7 @@ export function AdminSidebar() {
   return (
     <aside className="hidden w-64 shrink-0 flex-col bg-sidebar text-sidebar-foreground md:flex">
       <div className="flex h-16 items-center gap-2 px-5 font-semibold">
-        <span className="flex size-8 items-center justify-center rounded-lg bg-sidebar-primary text-sidebar-primary-foreground">
-          <GraduationCap className="size-5" />
-        </span>
+        <Logo size={32} />
         UniAssist Admin
       </div>
       <nav className="flex-1 space-y-1 px-3">

@@ -1,10 +1,10 @@
 import Link from "next/link";
+import Image from "next/image";
 import {
   MessageCircleQuestion,
   FileSearch,
   ShieldCheck,
   Clock,
-  Sparkles,
   BookOpenCheck,
   GraduationCap,
   Building2,
@@ -16,6 +16,7 @@ import {
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { ChatbotDemo } from "@/components/marketing/chatbot-demo";
+import { Logo } from "@/components/shared/logo";
 
 const FEATURES = [
   {
@@ -85,24 +86,43 @@ export default function LandingPage() {
   return (
     <>
       {/* Hero */}
-      <section className="relative overflow-hidden border-b bg-gradient-to-b from-primary/5 to-background">
-        <div className="mx-auto grid max-w-6xl items-center gap-12 px-4 py-20 sm:px-6 md:grid-cols-2 md:py-28">
+      <section className="relative isolate overflow-hidden border-b">
+        <div className="absolute inset-0 -z-10">
+          <Image
+            src="/images/aau-campus.png"
+            alt="The main gate of Addis Ababa University"
+            fill
+            priority
+            sizes="100vw"
+            className="animate-kenburns object-cover"
+            style={{ objectPosition: "center 28%" }}
+          />
+          <div className="absolute inset-0 bg-[linear-gradient(100deg,oklch(0.16_0.045_253/0.93)_0%,oklch(0.2_0.05_253/0.78)_40%,oklch(0.28_0.07_253/0.45)_72%,oklch(0.32_0.08_253/0.2)_100%)]" />
+        </div>
+
+        <div className="mx-auto grid min-h-[640px] max-w-6xl items-center gap-12 px-4 py-24 sm:px-6 md:grid-cols-2 md:py-32">
           <div className="space-y-6">
-            <span className="inline-flex items-center gap-2 rounded-full border bg-background px-3 py-1 text-xs font-medium text-muted-foreground">
-              <Sparkles className="size-3.5 text-primary" /> AI-powered student support
+            <span className="inline-flex items-center gap-2 rounded-full border border-white/25 bg-white/10 py-1 pl-1.5 pr-3 text-xs font-medium text-white/90 backdrop-blur-sm">
+              <Logo size={18} /> Built for Addis Ababa University
             </span>
-            <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">
-              Answers your students actually trust, 24/7.
+            <h1 className="text-4xl font-semibold tracking-tight text-white drop-shadow-sm sm:text-5xl">
+              Answers AAU students actually trust, 24/7.
             </h1>
-            <p className="max-w-lg text-lg text-muted-foreground">
-              UniAssist AI turns your university&apos;s policies, handbooks, and FAQs into an always-on assistant
-              that answers questions accurately — and says so when it doesn&apos;t know.
+            <p className="max-w-lg text-lg text-white/85">
+              UniAssist AI turns Addis Ababa University&apos;s policies, handbooks, and FAQs into an always-on
+              assistant that answers questions accurately — and says so when it doesn&apos;t know.
             </p>
             <div className="flex flex-wrap gap-3">
               <Button size="lg" render={<Link href="/register" />} nativeButton={false}>
                 Get started <ArrowRight className="size-4" />
               </Button>
-              <Button size="lg" variant="outline" render={<Link href="/login" />} nativeButton={false}>
+              <Button
+                size="lg"
+                variant="outline"
+                render={<Link href="/login" />}
+                nativeButton={false}
+                className="border-white/40 bg-white/5 text-white hover:bg-white/15 hover:text-white"
+              >
                 Log in
               </Button>
             </div>

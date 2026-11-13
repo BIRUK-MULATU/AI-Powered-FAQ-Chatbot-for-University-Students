@@ -2,10 +2,10 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { GraduationCap } from "lucide-react";
 
 import { ThemeToggle } from "@/components/shared/theme-toggle";
 import { UserMenu } from "@/components/layout/user-menu";
+import { Logo } from "@/components/shared/logo";
 import { cn } from "@/lib/utils";
 
 export function AppHeader({ nav }: { nav: { label: string; href: string }[] }) {
@@ -15,9 +15,7 @@ export function AppHeader({ nav }: { nav: { label: string; href: string }[] }) {
     <header className="sticky top-0 z-40 w-full border-b bg-background">
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
         <Link href="/dashboard" className="flex items-center gap-2 font-semibold">
-          <span className="flex size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-            <GraduationCap className="size-5" />
-          </span>
+          <Logo size={32} />
           UniAssist
         </Link>
 

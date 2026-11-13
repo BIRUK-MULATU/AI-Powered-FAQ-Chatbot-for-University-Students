@@ -8,7 +8,7 @@ const SCRIPT = [
   {
     role: "assistant" as const,
     text: "Tuition fee waiver applications for this semester are due by the 15th of the month, according to the Financial Aid Policy.",
-    source: "Financial Aid Policy 2026.pdf · page 3",
+    source: "AAU Financial Aid Policy 2026.pdf · page 3",
   },
   { role: "user" as const, text: "Can I apply if I'm on probation?" },
   {

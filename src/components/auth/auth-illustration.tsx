@@ -1,14 +1,16 @@
 import { ChevronLeft, ChevronRight } from "lucide-react";
 
+import { Logo } from "@/components/shared/logo";
+
 export function AuthIllustration({
   quote = "Finally, an assistant my students actually trust.",
-  source = "Dean of Student Affairs",
+  source = "Dean of Student Affairs, Addis Ababa University",
 }: {
   quote?: string;
   source?: string;
 }) {
   return (
-    <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(165deg,oklch(0.42_0.1_280)_0%,oklch(0.5_0.14_300)_38%,oklch(0.68_0.13_40)_78%,oklch(0.78_0.12_70)_100%)]">
+    <div className="relative h-full w-full overflow-hidden bg-[linear-gradient(165deg,oklch(0.32_0.09_253)_0%,oklch(0.42_0.13_253)_38%,oklch(0.62_0.12_95)_78%,oklch(0.78_0.13_95)_100%)]">
       {/* stars */}
       <div
         className="absolute inset-0 opacity-70"
@@ -18,15 +20,20 @@ export function AuthIllustration({
         }}
       />
 
-      {/* glowing sun/moon */}
-      <div className="absolute left-1/2 top-[22%] size-28 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,oklch(0.95_0.05_70)_0%,oklch(0.9_0.1_60/0.5)_45%,transparent_72%)]" />
+      {/* glowing sun */}
+      <div className="absolute left-1/2 top-[22%] size-28 -translate-x-1/2 rounded-full bg-[radial-gradient(circle,oklch(0.95_0.1_95)_0%,oklch(0.85_0.15_95/0.5)_45%,transparent_72%)]" />
 
       {/* hill silhouettes */}
       <svg className="absolute inset-x-0 bottom-0 h-2/3 w-full" viewBox="0 0 400 300" preserveAspectRatio="none">
-        <path d="M0 160 L60 120 L130 170 L200 100 L260 150 L330 110 L400 150 L400 300 L0 300 Z" fill="oklch(0.3 0.08 280 / 0.55)" />
-        <path d="M0 210 L80 170 L150 215 L230 160 L300 205 L400 175 L400 300 L0 300 Z" fill="oklch(0.22 0.06 280 / 0.75)" />
-        <path d="M0 250 L90 225 L180 260 L260 220 L400 245 L400 300 L0 300 Z" fill="oklch(0.16 0.045 280 / 0.9)" />
+        <path d="M0 160 L60 120 L130 170 L200 100 L260 150 L330 110 L400 150 L400 300 L0 300 Z" fill="oklch(0.25 0.07 253 / 0.55)" />
+        <path d="M0 210 L80 170 L150 215 L230 160 L300 205 L400 175 L400 300 L0 300 Z" fill="oklch(0.18 0.05 253 / 0.75)" />
+        <path d="M0 250 L90 225 L180 260 L260 220 L400 245 L400 300 L0 300 Z" fill="oklch(0.14 0.035 253 / 0.9)" />
       </svg>
+
+      {/* seal watermark */}
+      <div className="absolute right-6 top-6 flex size-14 items-center justify-center rounded-full bg-white/90 p-1.5 shadow-lg">
+        <Logo size={44} className="size-full" />
+      </div>
 
       {/* caption card */}
       <div className="absolute inset-x-6 bottom-6 rounded-2xl bg-black/25 p-4 text-white backdrop-blur-sm ring-1 ring-white/10">

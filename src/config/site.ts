@@ -1,6 +1,6 @@
 export const siteConfig = {
   name: "UniAssist AI",
-  description: "AI-powered university FAQ and student support platform.",
+  description: "AI-powered FAQ and student support platform for Addis Ababa University.",
   nav: [
     { label: "Features", href: "/#features" },
     { label: "How it works", href: "/#how-it-works" },

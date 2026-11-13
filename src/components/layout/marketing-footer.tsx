@@ -1,6 +1,6 @@
 import Link from "next/link";
-import { GraduationCap } from "lucide-react";
 
+import { Logo } from "@/components/shared/logo";
 import { siteConfig } from "@/config/site";
 
 export function MarketingFooter() {
@@ -9,9 +9,7 @@ export function MarketingFooter() {
       <div className="mx-auto flex max-w-6xl flex-col gap-8 px-4 py-12 sm:px-6 md:flex-row md:justify-between">
         <div className="max-w-sm space-y-3">
           <Link href="/" className="flex items-center gap-2 font-semibold">
-            <span className="flex size-7 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-              <GraduationCap className="size-4" />
-            </span>
+            <Logo size={28} />
             {siteConfig.name}
           </Link>
           <p className="text-sm text-muted-foreground">{siteConfig.description}</p>
@@ -40,14 +38,14 @@ export function MarketingFooter() {
             </Link>
           </div>
           <div className="space-y-2">
-            <p className="font-medium">Legal</p>
-            <span className="block text-muted-foreground">Academic demo project</span>
-            <span className="block text-muted-foreground">Not affiliated with any university</span>
+            <p className="font-medium">About</p>
+            <span className="block text-muted-foreground">Built for Addis Ababa University</span>
+            <span className="block text-muted-foreground">Academic project</span>
           </div>
         </div>
       </div>
       <div className="border-t py-6 text-center text-xs text-muted-foreground">
-        © {new Date().getFullYear()} {siteConfig.name}. Built for educational purposes.
+        © {new Date().getFullYear()} {siteConfig.name} — Addis Ababa University.
       </div>
     </footer>
   );

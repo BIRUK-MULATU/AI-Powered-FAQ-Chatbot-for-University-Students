@@ -52,7 +52,7 @@ export default function RegisterPage() {
   return (
     <AuthShell
       title="Create your account"
-      subtitle="Get instant, grounded answers to your university questions."
+      subtitle="Get instant, grounded answers to your Addis Ababa University questions."
       quote="It answers like it actually read the handbook."
       source="First-year student"
     >

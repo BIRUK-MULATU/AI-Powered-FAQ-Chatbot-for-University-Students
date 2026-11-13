@@ -48,7 +48,7 @@ export default function LoginPage() {
   return (
     <AuthShell
       title="Hello again!"
-      subtitle="Log in to keep chatting with your university's AI assistant."
+      subtitle="Log in to keep chatting with Addis Ababa University's AI assistant."
       quote="Finally, an assistant my students actually trust."
       source="Dean of Student Affairs"
     >
