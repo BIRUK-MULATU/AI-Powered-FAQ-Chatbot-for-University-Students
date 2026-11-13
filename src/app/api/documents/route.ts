@@ -35,8 +35,11 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: "Only PDF, DOCX and TXT files are supported" }, { status: 400 });
     }
 
+    const titleField = formData.get("title");
+    const title = typeof titleField === "string" && titleField.trim().length > 0 ? titleField : file.name;
+
     const meta = documentUploadMetaSchema.parse({
-      title: formData.get("title") ?? file.name,
+      title,
       universityId: formData.get("universityId") || null,
       departmentId: formData.get("departmentId") || null,
     });

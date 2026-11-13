@@ -1,5 +1,7 @@
 import "server-only";
 
+import path from "node:path";
+
 export type ExtractedPage = {
   pageNumber: number | null;
   text: string;
@@ -16,6 +18,12 @@ export async function extractDocumentText(
 ): Promise<ExtractedDocument> {
   if (fileType === "PDF") {
     const { PDFParse } = await import("pdf-parse");
+    // pdfjs-dist defaults to the relative specifier "./pdf.worker.mjs" for its
+    // Node fallback ("fake worker"), which Turbopack bundles into
+    // .next/dev/server/chunks/ and then fails to resolve at runtime since the
+    // real file isn't there. Pointing it at an absolute path sidesteps that
+    // bundler-relative resolution entirely.
+    PDFParse.setWorker(path.join(process.cwd(), "node_modules/pdfjs-dist/legacy/build/pdf.worker.mjs"));
     const parser = new PDFParse({ data });
     try {
       const result = await parser.getText();

@@ -15,15 +15,35 @@ export async function generateQueryEmbedding(text: string): Promise<number[]> {
   return embedding;
 }
 
-/** Embeds document chunks at indexing time. */
+// Gemini's free tier caps embedding calls at 100 requests/minute, and that
+// quota counts each text in a batch individually — a single embedMany() call
+// for a large document (e.g. 270 chunks from a 100+ page PDF) blows through
+// it in one shot. Batch conservatively and pause between batches so indexing
+// a big document degrades to "slower" instead of "fails outright".
+const EMBED_BATCH_SIZE = 50;
+const EMBED_BATCH_COOLDOWN_MS = 65_000;
+
+function sleep(ms: number) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+/** Embeds document chunks at indexing time, throttled to stay under the embedding rate limit. */
 export async function generateDocumentEmbeddings(texts: string[]): Promise<number[][]> {
   if (texts.length === 0) return [];
-  const { embeddings } = await embedMany({
-    model: embeddingModel(),
-    values: texts.map((text) => text.replaceAll("\n", " ").trim()),
-    dimensions: EMBEDDING_DIMENSIONS,
-    providerOptions: { google: { taskType: "RETRIEVAL_DOCUMENT" } },
-  });
+  const cleaned = texts.map((text) => text.replaceAll("\n", " ").trim());
+
+  const embeddings: number[][] = [];
+  for (let i = 0; i < cleaned.length; i += EMBED_BATCH_SIZE) {
+    if (i > 0) await sleep(EMBED_BATCH_COOLDOWN_MS);
+    const batch = cleaned.slice(i, i + EMBED_BATCH_SIZE);
+    const { embeddings: batchEmbeddings } = await embedMany({
+      model: embeddingModel(),
+      values: batch,
+      dimensions: EMBEDDING_DIMENSIONS,
+      providerOptions: { google: { taskType: "RETRIEVAL_DOCUMENT" } },
+    });
+    embeddings.push(...batchEmbeddings);
+  }
   return embeddings;
 }
 
