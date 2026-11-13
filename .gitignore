@@ -36,6 +36,14 @@ yarn-error.log*
 # vercel
 .vercel
 
+# local dev document storage fallback (see src/lib/storage)
+/uploads
+
+# testing
+/playwright-report
+/test-results
+/blob-report
+
 # typescript
 *.tsbuildinfo
 next-env.d.ts

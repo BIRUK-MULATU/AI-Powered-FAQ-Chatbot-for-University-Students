@@ -1,0 +1,372 @@
+// UniAssist AI — database schema
+// Postgres + pgvector (pgvector is enabled via raw SQL in the migration, and
+// DocumentChunk.embedding is declared Unsupported("vector(768)") since Prisma
+// has no native vector type; similarity search runs through $queryRaw.
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+// ---------------------------------------------------------------------------
+// Enums
+// ---------------------------------------------------------------------------
+
+enum Role {
+  STUDENT
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum Language {
+  EN
+  AM
+}
+
+enum FaqStatus {
+  DRAFT
+  PUBLISHED
+  ARCHIVED
+}
+
+enum DocumentFileType {
+  PDF
+  DOCX
+  TXT
+}
+
+enum DocumentStatus {
+  UPLOADED
+  PROCESSING
+  INDEXED
+  FAILED
+  ARCHIVED
+}
+
+enum AnnouncementStatus {
+  DRAFT
+  SCHEDULED
+  PUBLISHED
+  ARCHIVED
+}
+
+enum MessageRole {
+  USER
+  ASSISTANT
+  SYSTEM
+}
+
+enum FeedbackRating {
+  UP
+  DOWN
+}
+
+// ---------------------------------------------------------------------------
+// Identity
+// ---------------------------------------------------------------------------
+
+model User {
+  id            String    @id @default(cuid())
+  email         String    @unique
+  passwordHash  String?
+  name          String
+  image         String?
+  role          Role      @default(STUDENT)
+  isActive      Boolean   @default(true)
+  emailVerified DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  studentProfile     StudentProfile?
+  conversations      Conversation[]
+  feedbacks          Feedback[]
+  savedAnswers       SavedAnswer[]
+  uploadedDocuments  Document[]        @relation("DocumentUploadedBy")
+  createdFaqs        Faq[]             @relation("FaqCreatedBy")
+  createdAnnouncements Announcement[]  @relation("AnnouncementCreatedBy")
+  activityLogs       ActivityLog[]
+  aiUsageLogs        AiUsageLog[]
+  passwordResetTokens PasswordResetToken[]
+
+  @@index([role])
+}
+
+model PasswordResetToken {
+  id        String   @id @default(cuid())
+  token     String   @unique
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+}
+
+model StudentProfile {
+  id           String   @id @default(cuid())
+  userId       String   @unique
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  studentId    String?  @unique
+  universityId String?
+  university   University? @relation(fields: [universityId], references: [id])
+  departmentId String?
+  department   Department? @relation(fields: [departmentId], references: [id])
+  program      String?
+  yearLevel    Int?
+  phone        String?
+  bio          String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// University structure
+// ---------------------------------------------------------------------------
+
+model University {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  country      String?
+  website      String?
+  contactEmail String?
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  departments     Department[]
+  students        StudentProfile[]
+  documents       Document[]
+  faqs            Faq[]
+  announcements   Announcement[]
+}
+
+model Department {
+  id           String   @id @default(cuid())
+  name         String
+  universityId String
+  university   University @relation(fields: [universityId], references: [id], onDelete: Cascade)
+  createdAt    DateTime @default(now())
+
+  students  StudentProfile[]
+  documents Document[]
+
+  @@unique([universityId, name])
+}
+
+// ---------------------------------------------------------------------------
+// RBAC — fine-grained permissions on top of the Role enum
+// ---------------------------------------------------------------------------
+
+model Permission {
+  id          String   @id @default(cuid())
+  key         String   @unique
+  description String?
+  roles       Role[]
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+// ---------------------------------------------------------------------------
+// Conversations / chat
+// ---------------------------------------------------------------------------
+
+model Conversation {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  title     String   @default("New conversation")
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  messages    Message[]
+  aiUsageLogs AiUsageLog[]
+
+  @@index([userId])
+}
+
+model Message {
+  id             String      @id @default(cuid())
+  conversationId String
+  conversation   Conversation @relation(fields: [conversationId], references: [id], onDelete: Cascade)
+  role           MessageRole
+  content        String
+  citations      Json?
+  createdAt      DateTime    @default(now())
+
+  feedbacks    Feedback[]
+  savedAnswers SavedAnswer[]
+
+  @@index([conversationId])
+}
+
+model Feedback {
+  id        String         @id @default(cuid())
+  userId    String
+  user      User           @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message        @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  rating    FeedbackRating
+  comment   String?
+  createdAt DateTime       @default(now())
+
+  @@unique([userId, messageId])
+  @@index([messageId])
+}
+
+model SavedAnswer {
+  id        String   @id @default(cuid())
+  userId    String
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  messageId String
+  message   Message  @relation(fields: [messageId], references: [id], onDelete: Cascade)
+  createdAt DateTime @default(now())
+
+  @@unique([userId, messageId])
+}
+
+// ---------------------------------------------------------------------------
+// Knowledge base — documents + RAG chunks
+// ---------------------------------------------------------------------------
+
+model Document {
+  id               String           @id @default(cuid())
+  title            String
+  fileName         String
+  fileType         DocumentFileType
+  fileUrl          String
+  fileSize         Int
+  version          Int              @default(1)
+  universityId     String?
+  university       University?      @relation(fields: [universityId], references: [id])
+  departmentId     String?
+  department       Department?      @relation(fields: [departmentId], references: [id])
+  status           DocumentStatus   @default(UPLOADED)
+  processingError  String?
+  uploadedById     String
+  uploadedBy       User             @relation("DocumentUploadedBy", fields: [uploadedById], references: [id])
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+
+  chunks DocumentChunk[]
+
+  @@index([status])
+  @@index([universityId])
+}
+
+model DocumentChunk {
+  id           String   @id @default(cuid())
+  documentId   String
+  document     Document @relation(fields: [documentId], references: [id], onDelete: Cascade)
+  chunkIndex   Int
+  content      String
+  pageNumber   Int?
+  sectionTitle String?
+  tokenCount   Int
+  // pgvector column — no native Prisma type, see raw-SQL migration + lib/vector-search.
+  embedding    Unsupported("vector(768)")?
+  createdAt    DateTime @default(now())
+
+  @@index([documentId])
+}
+
+// ---------------------------------------------------------------------------
+// FAQs
+// ---------------------------------------------------------------------------
+
+model FaqCategory {
+  id           String   @id @default(cuid())
+  name         String
+  slug         String   @unique
+  order        Int      @default(0)
+  createdAt    DateTime @default(now())
+
+  faqs Faq[]
+}
+
+model Faq {
+  id           String      @id @default(cuid())
+  question     String
+  answer       String
+  categoryId   String
+  category     FaqCategory @relation(fields: [categoryId], references: [id])
+  keywords     String[]
+  language     Language    @default(EN)
+  status       FaqStatus   @default(DRAFT)
+  universityId String?
+  university   University? @relation(fields: [universityId], references: [id])
+  createdById  String
+  createdBy    User        @relation("FaqCreatedBy", fields: [createdById], references: [id])
+  createdAt    DateTime    @default(now())
+  updatedAt    DateTime    @updatedAt
+
+  @@index([status])
+  @@index([categoryId])
+}
+
+// ---------------------------------------------------------------------------
+// Announcements
+// ---------------------------------------------------------------------------
+
+model Announcement {
+  id           String             @id @default(cuid())
+  title        String
+  body         String
+  status       AnnouncementStatus @default(DRAFT)
+  publishAt    DateTime?
+  universityId String?
+  university   University?        @relation(fields: [universityId], references: [id])
+  createdById  String
+  createdBy    User               @relation("AnnouncementCreatedBy", fields: [createdById], references: [id])
+  createdAt    DateTime           @default(now())
+  updatedAt    DateTime           @updatedAt
+
+  @@index([status])
+}
+
+// ---------------------------------------------------------------------------
+// System configuration (singleton row) + logging
+// ---------------------------------------------------------------------------
+
+model ChatbotConfiguration {
+  id                    String   @id @default(cuid())
+  welcomeMessage        String   @default("Hi! I'm UniAssist, your university support assistant. How can I help?")
+  supportedLanguages    Language[] @default([EN])
+  aiUsageLimitPerDay    Int      @default(100)
+  retrievalTopK         Int      @default(5)
+  retrievalMinScore     Float    @default(0.6)
+  modelName             String   @default("gemini-flash-lite-latest")
+  contactEmail          String?
+  updatedAt             DateTime @updatedAt
+}
+
+model ActivityLog {
+  id        String   @id @default(cuid())
+  userId    String?
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  action    String
+  metadata  Json?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([userId])
+  @@index([action])
+}
+
+model AiUsageLog {
+  id               String        @id @default(cuid())
+  userId           String
+  user             User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  conversationId   String?
+  conversation     Conversation? @relation(fields: [conversationId], references: [id], onDelete: SetNull)
+  promptTokens     Int
+  completionTokens Int
+  totalTokens      Int
+  model            String
+  createdAt        DateTime      @default(now())
+
+  @@index([userId])
+  @@index([createdAt])
+}
