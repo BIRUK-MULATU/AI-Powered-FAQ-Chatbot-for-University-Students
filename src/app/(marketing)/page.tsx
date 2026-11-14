@@ -134,25 +134,27 @@ export default function LandingPage() {
       </section>
 
       {/* Features */}
-      <section id="features" className="mx-auto max-w-6xl px-4 py-20 sm:px-6">
-        <div className="mx-auto max-w-2xl text-center">
+      <section id="features" className="mx-auto max-w-6xl py-20">
+        <div className="mx-auto max-w-2xl px-4 text-center sm:px-6">
           <h2 className="text-3xl font-semibold tracking-tight">Everything a university support desk needs</h2>
           <p className="mt-3 text-muted-foreground">
             Built specifically for the way students ask questions and the way universities manage information.
           </p>
         </div>
-        <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {FEATURES.map((feature) => (
-            <Card key={feature.title} className="border-muted">
-              <CardHeader>
-                <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
-                  <feature.icon className="size-5" />
-                </span>
-                <CardTitle className="mt-3">{feature.title}</CardTitle>
-              </CardHeader>
-              <CardContent className="text-sm text-muted-foreground">{feature.description}</CardContent>
-            </Card>
-          ))}
+        <div className="mt-12 overflow-hidden [mask-image:linear-gradient(to_right,transparent,black_8%,black_92%,transparent)]">
+          <div className="flex w-max animate-marquee gap-6">
+            {[...FEATURES, ...FEATURES].map((feature, index) => (
+              <Card key={`${feature.title}-${index}`} className="w-72 shrink-0 border-muted sm:w-80">
+                <CardHeader>
+                  <span className="flex size-10 items-center justify-center rounded-lg bg-primary/10 text-primary">
+                    <feature.icon className="size-5" />
+                  </span>
+                  <CardTitle className="mt-3">{feature.title}</CardTitle>
+                </CardHeader>
+                <CardContent className="text-sm text-muted-foreground">{feature.description}</CardContent>
+              </Card>
+            ))}
+          </div>
         </div>
       </section>
 
