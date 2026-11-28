@@ -8,10 +8,67 @@ university FAQ assistant in the repository root.
 
 ## Team
 
+> Course rule (slide 13): "Teams of 2–3." This team currently lists 5 people
+> — worth confirming with the instructor whether that's acceptable, since it
+> exceeds what the course outline states.
+
 | Name | Role |
 | --- | --- |
-| _fill in_ | _fill in_ |
-| _fill in_ | _fill in_ |
+| Biruk Mulatu | Lead — see "Task distribution" below for the full scope |
+| _fill in (Member 2)_ | README verification & fact-checking |
+| _fill in (Member 3)_ | Cross-machine reproduction check |
+| _fill in (Member 4)_ | Video segment: explains bandits/LinUCB on camera |
+| _fill in (Member 5)_ | Video recording, editing, and upload |
+
+## Task distribution
+
+Work is split by difficulty: the lead owns everything that requires deep,
+end-to-end understanding of the project (and is therefore accountable for
+all of it), while each other member owns one well-scoped, independently
+checkable task. Every member still needs to appear and speak in the demo
+video (course rule, slide 13: "Every member contributes and appears in the
+video") — that's built into the assignments below, not optional.
+
+**Biruk Mulatu — everything requiring full project understanding:**
+- Writes and delivers the full video script's technical sections (Section 3:
+  live app demo; Section 4: code walkthrough of `src/arms.py`, `reward.py`,
+  `bandits.py`/LinUCB, `environment.py`'s design rationale, and the
+  reward-hacking guard-rail test) — see `VIDEO_PRESENTATION_SCRIPT.md` in
+  the personal study notes (not part of this repo's submission).
+- Explains the honest "neither bandit beat the fixed baseline" result and
+  the bias-variance finding (Results section below) — the most nuanced part
+  of the whole deliverable, and the one most likely to get follow-up
+  questions.
+- Is the fallback for all technical Q&A the team can't answer individually.
+- Final `git push` and submission before the 1 Dec 2026, 23:59 deadline.
+- Integrates whatever the four members below produce into one coherent
+  submission.
+
+**Member 2 — README verification & fact-checking (simplest):**
+- Read this README top to bottom. Cross-check every number in the Results
+  table against `experiments/results/summary.csv` and
+  `experiments/results/seed_results.csv`. Fix typos/formatting. Report
+  anything that doesn't match — don't just assume it's correct.
+
+**Member 3 — cross-machine reproduction check (simplest):**
+- On a different laptop than Biruk's: clone the repo, run the "How to run"
+  steps below (`python3 -m venv .venv`, `pip install -r requirements.txt`,
+  `pytest`, `python experiments/run_experiment.py`). Confirm 17/17 tests
+  pass and the printed summary numbers match this README. Report any
+  environment-specific issues (OS, Python version, etc.).
+
+**Member 4 — video segment: bandits/LinUCB explainer (simplest):**
+- Prepares and delivers ONE short, rehearsed segment of the demo video:
+  explaining in plain language what a contextual bandit is and what LinUCB
+  does (a simple analogy is enough — accuracy matters more than depth here).
+  Satisfies the "appears in the video" requirement with a bounded, low-risk
+  speaking part.
+
+**Member 5 — video recording & upload (simplest):**
+- Owns the non-technical logistics: screen recording setup, recording each
+  person's segment, basic trimming/editing into one 8–10 minute video,
+  uploading it unlisted, and pasting the final link into the "Demo video"
+  section below once ready.
 
 ## The problem
 
