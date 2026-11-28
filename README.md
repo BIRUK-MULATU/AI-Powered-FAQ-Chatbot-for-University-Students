@@ -6,6 +6,14 @@ more — grounded in documents a university's administrators upload, never
 invented. Administrators manage the knowledge base, FAQs, announcements, and
 students, and see analytics on what's being asked and how well it's answered.
 
+> This repository also contains **[`phase2-rl/`](phase2-rl/README.md)**: a
+> course deliverable (Selected Topics in Software Engineering, Project 2)
+> that explores whether a contextual bandit can learn which retrieval
+> setting (`retrievalTopK` / `retrievalMinScore`, below) to use per question,
+> instead of the one fixed setting this app uses today. It's a standalone
+> Python/NumPy research component, evaluated offline — see its README for
+> the full writeup.
+
 ## Objectives
 
 - Give students a 24/7 answer to common questions, with citations back to the
